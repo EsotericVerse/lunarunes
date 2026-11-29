@@ -9,6 +9,7 @@ import './game-board.css';
 
 const LETTERS=['A','B','C','D'];
 const PHASES={opening:'起手準備',event:'事件回應',resonance:'共振行動',duel:'決勝回合',finished:'牌局結束'};
+const GAME_HERO_IMAGE='/pics/LunaRunesGame.jpg';
 export default function GameBoard({online=false}){
   const rules=useMemo(()=>localTabletopRules(),[]);
   const [count,setCount]=useState(2);
@@ -50,14 +51,27 @@ export default function GameBoard({online=false}){
   const event=stage==='event'?(online?game.currentEvent:game.eventDeck[game.eventIndex%game.eventDeck.length]):null;
   const targets=stage==='duel'?game.duelists:game?.players.map((_,i)=>i)||[];
   return <main className="loc-next-main" data-lrunes-tabletop={online?"online":"local"}>
-    <div className="lrg">
-      <header className="lrg-head">
+    <div className="lrg" data-game-theme="theme-4" data-game-scheme="dark">
+      {!game?<header className="lrg-hero">
+        <img className="lrg-hero-image" src={GAME_HERO_IMAGE} alt="" aria-hidden="true"
+          loading="eager" fetchPriority="high" decoding="async"/>
+        <div className="lrg-hero-overlay" aria-hidden="true"/>
+        <div className="lrg-hero-copy">
+          <p className="loc-eyebrow">LUNARUNES · {online?'ONLINE TRIAL':'LOCAL TABLETOP'}</p>
+          <h1>月之符文 · 桌遊</h1>
+          <p>{online?'邀請其他玩家進入同一個房間，體驗符文、事件、角色與 De 值變化。':'以符文、事件、角色與 De 值變化構成的桌遊。選擇玩家人數即可開始本機對局。'}</p>
+          <div className="lrg-hero-badges" aria-label="桌遊摘要">
+            <span>66 枚可抽符文</span><span>2–4 名玩家</span><span>八回合事件與共振</span>
+          </div>
+          <a className="loc-button" href={online?'/game/':'/card/'}>{online?'返回本機桌遊':'返回月之符文'}</a>
+        </div>
+      </header>:<header className="lrg-compact-hero">
         <div><p className="loc-eyebrow">LUNARUNES · {online?'ONLINE TRIAL':'LOCAL TABLETOP'}</p>
           <h1>月之符文 · 桌遊</h1>
-          <p>{online?'線上房間試驗':'本機輪流操作'} · 二至四名玩家 · 八回合事件與共振</p>
+          <p>{online?'線上房間':'本機輪流操作'} · 第 {game.round} 回合 · {PHASES[stage]||stage}</p>
         </div>
         <a className="loc-button" href={online?'/game/':'/card/'}>{online?'返回本機桌遊':'返回月之符文'}</a>
-      </header>
+      </header>}
       {online?<section className="lrg-panel" aria-live="polite">
         <h2>線上試驗房間</h2>
         {network.code?<><p>房間代碼：<strong style={{overflowWrap:'anywhere'}}>{network.code}</strong></p><p>{network.status==='connected'?'已連線':network.status==='connecting'?'連線中':'已斷線'}{network.room?' · 已加入 '+network.room.joined+'/'+network.room.count+' 人 · 你是玩家 '+LETTERS[viewer]:''}</p>

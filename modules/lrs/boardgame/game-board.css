@@ -1,6 +1,51 @@
 /* LunaRunes local tabletop: theme-token driven, no MUI, no second GPU canvas. */
-.lrg{max-width:1160px;margin:0 auto;padding:clamp(16px,3vw,36px);color:var(--loc-text)}
+.lrg{
+  --loc-bg:#081b13;--loc-panel:#122a20;--loc-panel-2:#20412f;
+  --loc-line:rgba(150,214,166,.28);--loc-line-soft:rgba(150,214,166,.16);
+  --loc-text:#eef9f0;--loc-muted:#b7d7c1;--loc-heading:#ffffff;
+  --loc-accent:#88d3a4;--loc-gold:#d6c887;--loc-danger:#ffb0b8;
+  --loc-accent-border:rgba(136,211,164,.72);
+  --loc-accent-border-soft:rgba(136,211,164,.32);
+  --loc-accent-border-faint:rgba(136,211,164,.48);
+  --loc-accent-surface:rgba(136,211,164,.07);
+  --loc-accent-surface-strong:rgba(136,211,164,.15);
+  --loc-gold-border-soft:rgba(214,200,135,.42);--loc-danger-border:rgba(255,176,184,.4);
+  --loc-surface:rgba(18,42,32,.86);--loc-surface-soft:rgba(255,255,255,.035);
+  --loc-primary-start:#1f6b3a;--loc-primary-end:#174f2e;
+  --loc-radius:20px;--loc-radius-sm:12px;--loc-ui-radius-md:16px;
+  --loc-shadow-card:0 14px 42px rgba(0,0,0,.24);
+  max-width:1160px;margin:0 auto;padding:clamp(16px,3vw,36px);
+  color:var(--loc-text);color-scheme:dark;
+  background:radial-gradient(circle at 50% -12%,rgba(136,211,164,.12),transparent 28rem),var(--loc-bg);
+  border-radius:22px;
+}
 .lrg h1,.lrg h2{color:var(--loc-heading);margin:.15em 0 .45em}
+
+.lrg-hero{
+  position:relative;display:grid;align-items:center;min-height:430px;
+  margin:0 0 24px;padding:clamp(28px,5vw,58px);overflow:hidden;isolation:isolate;
+  border:1px solid var(--loc-line);border-radius:22px;background:var(--loc-bg);
+  box-shadow:0 24px 76px rgba(0,0,0,.28)
+}
+.lrg-hero-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;
+  object-position:center;pointer-events:none;user-select:none}
+.lrg-hero-overlay{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(4,18,11,.96) 0%,rgba(4,18,11,.86) 38%,rgba(4,18,11,.48) 68%,rgba(4,18,11,.12) 100%),
+    linear-gradient(180deg,rgba(4,18,11,.08),rgba(4,18,11,.48))}
+.lrg-hero-copy{position:relative;z-index:2;display:grid;gap:.85rem;width:min(100%,44rem)}
+.lrg-hero-copy .loc-eyebrow{margin:0;color:var(--loc-accent);letter-spacing:.14em}
+.lrg-hero-copy h1{max-width:12ch;margin:0;color:#f5fff7;font-size:clamp(2.65rem,6vw,5rem);
+  line-height:1.02;letter-spacing:-.04em;text-shadow:0 4px 28px rgba(0,0,0,.48)}
+.lrg-hero-copy>p:not(.loc-eyebrow){max-width:38rem;margin:0;color:rgba(239,249,241,.86);line-height:1.8}
+.lrg-hero-badges{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0}
+.lrg-hero-badges span{padding:.42rem .72rem;border:1px solid rgba(180,226,190,.28);
+  border-radius:999px;background:rgba(8,27,19,.58);color:#e8f7eb;font-size:.8rem;backdrop-filter:blur(10px)}
+.lrg-compact-hero{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  margin:0 0 20px;padding:18px 20px;border:1px solid var(--loc-line);border-radius:16px;
+  background:linear-gradient(120deg,rgba(136,211,164,.09),transparent 68%),var(--loc-panel)}
+.lrg-compact-hero h1{margin:.1rem 0 .25rem;font-size:clamp(1.4rem,2.6vw,2rem)}
+.lrg-compact-hero p{margin:0}
+
 .lrg h1{font-size:clamp(1.6rem,3vw,2.6rem)}
 .lrg p{color:var(--loc-muted);line-height:1.65}
 .lrg-head{display:flex;gap:22px;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap}
@@ -33,7 +78,7 @@
 .lrg-history ol{max-height:180px;overflow:auto;padding-left:22px;line-height:1.6;color:var(--loc-muted)}
 .lrg-history li+li{border-top:1px solid var(--loc-line-soft)}
 .lrg-result{text-align:center;border:2px solid var(--loc-accent)}
-@media(max-width:600px){.lrg{padding:12px}.lrg-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+@media(max-width:600px){.lrg{padding:12px}.lrg-hero{min-height:500px;align-items:end;padding:22px}.lrg-hero-image{object-position:68% center}.lrg-hero-copy{gap:.72rem}.lrg-hero-copy h1{font-size:clamp(2.4rem,12vw,3.8rem)}.lrg-compact-hero{align-items:flex-start;flex-direction:column}.lrg-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  .lrg-card{padding:7px}.lrg-card img{height:92px}.lrg-card small{font-size:.72rem}
  .lrg-head{align-items:flex-start}.lrg-players{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.lrg-card{transition:none}.lrg-card:hover{transform:none}}

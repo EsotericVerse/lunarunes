@@ -139,6 +139,7 @@ export default function Rune3DPreview({mode='duel',presentationSwitcher=null}){
     const next=[...cards.current,pending];
     cards.current=next;
     setItems(next);setPending(null);setTransferTarget(null);
+    if(mode==='daily'){rememberDailyDraw(pending);setFinished(true);}
     setPhase('ready');
   }
   useEffect(()=>{
@@ -187,8 +188,8 @@ export default function Rune3DPreview({mode='duel',presentationSwitcher=null}){
     drawRequest.current=controller;
     const bounds=stageRef.current?.getBoundingClientRect();
     if(bounds?.width>0&&bounds?.height>0)drawStageSize.current={width:bounds.width,height:bounds.height};
-    // Daily is one draw, one direct result; ritual waiting belongs to multi-card duel.
-    if(mode!=='daily')setPhase('waiting');
+    // Daily remains one card, but shares the ordinary summon/reveal/transfer pipeline.
+    setPhase('waiting');
     const started=Date.now();
     const currentMoon=realMoonPhase();
     setMoon(currentMoon);
@@ -211,22 +212,9 @@ export default function Rune3DPreview({mode='duel',presentationSwitcher=null}){
       if(!card)throw Error('符文資料無法讀取。');
       const item={card,direction:DIRECTIONS[directionIndex],directionIndex,moon:currentMoon,birth:Date.now()};
       if(live.current&&!controller.signal.aborted){
-        if(mode==='daily'){
-          // Same in-memory draw is shown on the separate reading route.
-          rememberDailyDraw(item);
-          // No one-second waiting, ceremonial reveal, transfer, or second button.
-          cards.current=[item];
-          setItems([item]);
-          setPending(null);
-          setTransferTarget(null);
-          setFinished(true);
-          setPhase('ready');
-          setResultOpen(false);
-        }else{
-          const remainingWait=Math.max(0,380-(Date.now()-started));
-          if(remainingWait)await new Promise(resolve=>setTimeout(resolve,remainingWait));
-          if(live.current&&!controller.signal.aborted){setPending(item);setPhase('drawing');}
-        }
+        const remainingWait=Math.max(0,380-(Date.now()-started));
+        if(remainingWait)await new Promise(resolve=>setTimeout(resolve,remainingWait));
+        if(live.current&&!controller.signal.aborted){setPending(item);setPhase('drawing');}
       }
     }catch(e){if(live.current&&!controller.signal.aborted){
       setError('抽牌失敗：'+String(e?.message||e));
@@ -300,14 +288,15 @@ export default function Rune3DPreview({mode='duel',presentationSwitcher=null}){
           Only an active summoning owns the short-lived authored mist contexts. */}
       {shouldMountRuneMist(mode,phase)?
         <RuneMistBackdrop phase={phase} textureQuality={textureQuality} diagnoseAmbient={diagnoseAmbient}/>:null}
-      {mode==='duel'&&['idle','waiting','ready'].includes(phase)?
+      {(mode==='duel'&&['idle','waiting','ready'].includes(phase))||
+       (mode==='daily'&&['idle','waiting'].includes(phase))?
         <div className="rune-3d-draw-deck" aria-hidden="true">
           <div className="rune-3d-draw-deck-card">
             <img className="rune-3d-card-back-emblem" src={RUNE_CARD_BACK_IMAGE} alt="" draggable="false"/>
             <small>月之符文</small>
           </div>
         </div>:null}
-      {mode==='duel'&&orbitGlyphs.length>0&&['waiting','drawing','ready'].includes(phase)?
+      {['duel','daily'].includes(mode)&&orbitGlyphs.length>0&&['waiting','drawing','ready'].includes(phase)?
         <div className="rune-3d-moon-orbit" aria-hidden="true">
           <div className="rune-3d-moon-orbit-track">
             {orbitGlyphs.map((glyph,index)=><span key={index}

@@ -17,3 +17,21 @@ export function runePublicReadUrl(){
     hostname.endsWith('.workers.dev')))return '/api/lrs/public-read';
   return '';
 }
+
+
+/** Same-origin Web endpoint or an explicitly configured HTTPS Worker route. */
+export function runeDailyRecordsUrl(){
+  const configured=String(import.meta.env?.VITE_LRS_DAILY_READ_URL||'').trim();
+  if(configured){
+    try{const target=new URL(configured);return target.protocol==='https:'?target.href:'';}
+    catch{return '';}
+  }
+  if(typeof window==='undefined')return '';
+  const publicRead=runePublicReadUrl();
+  if(!publicRead)return '';
+  try{
+    const target=new URL(publicRead,window.location.href);
+    target.pathname='/api/lrs/daily-records';target.search='';target.hash='';
+    return target.origin===window.location.origin?target.pathname:target.href;
+  }catch{return '';}
+}

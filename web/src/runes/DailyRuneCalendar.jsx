@@ -72,13 +72,15 @@ export default function DailyRuneCalendar({
         const entries=showDetails?(byDate.get(key)||[]):[];
         const main=entries.some(row=>row.draw_kind==='main');
         const supplement=entries.some(row=>row.draw_kind==='supplement');
+        const history1=entries.some(row=>row.draw_kind==='history_1');
+        const history2=entries.some(row=>row.draw_kind==='history_2');
         const selected=selectedDate===key;
         const moonMarkers=showDetails?phaseMarkers(key):[];
         return <button
           key={key}
           type="button"
           aria-pressed={selected}
-          aria-label={key.replaceAll('-','/')+(moonMarkers.length?'，'+moonMarkers.join('，'):'')+(main?'，主抽':'')+(supplement?'，補抽':'')}
+          aria-label={key.replaceAll('-','/')+(moonMarkers.length?'，'+moonMarkers.join('，'):'')+(main?'，主抽':'')+(supplement?'，補抽':'')+(history1?'，歷史紀錄 1':'')+(history2?'，歷史紀錄 2':'')}
           onClick={()=>onSelectDate?.(key)}
           className={"scope-daily-calendar-cell"+(entries.length?" has-entry":"")}
         >
@@ -86,6 +88,7 @@ export default function DailyRuneCalendar({
           <span className="scope-daily-calendar-flags">
             {moonMarkers.map(marker=><span key={marker}>{marker}</span>)}
             {main?<span>主抽</span>:null}{supplement?<span>補抽</span>:null}
+            {history1?<span>歷1</span>:null}{history2?<span>歷2</span>:null}
           </span>
         </button>;
       })}
