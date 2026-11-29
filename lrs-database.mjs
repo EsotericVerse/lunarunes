@@ -2,8 +2,8 @@
  * Transitional Cloudflare PostgreSQL host implementation of the LRS data port.
  *
  * Connection selection is the Worker's LRS_HYPERDRIVE binding ONLY.
- * Table/column selection is the fixed, validated LRS Rune projection in
- * public-rune-read.mjs. No client-controlled host, DB URL, SQL or schema.
+ * Rune and daily table/column projections are fixed in the public read handlers.
+ * No client-controlled host, DB URL, SQL or schema.
  * Only fixed LRS Rune and daily-record relations are readable; this performs SELECT, never migration.
  */
 import {dialect,lrsConnectionString} from './lrs-postgres.mjs';

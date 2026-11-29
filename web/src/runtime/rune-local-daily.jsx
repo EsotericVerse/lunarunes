@@ -371,7 +371,7 @@ export default function RuneLocalDailyPage({view='log'}){
       {loading?<p className="scope-status" role="status">讀取資料庫與本機每日符文紀錄…</p>:null}
       {localError?<p className="scope-status scope-error" role="alert">本機紀錄讀取失敗：{localError}</p>:null}
       {remoteError?<p className="scope-status scope-error" role="status">資料庫歷史紀錄暫時無法讀取；本機紀錄仍可使用。{remoteError}</p>:null}
-      {!remoteAvailable&&!remoteError?<p className="scope-status">目前未連線資料庫歷史紀錄；以下仍顯示本機資料。</p>:null}
+      {!loading&&!remoteAvailable&&!remoteError?<p className="scope-status">目前未連線資料庫歷史紀錄；以下仍顯示本機資料。</p>:null}
       {!loading?(isTrend?<LocalDailyTrend rows={rows}/>:<LocalDailyLog rows={rows}/>):null}
     </div>
   </main>;
