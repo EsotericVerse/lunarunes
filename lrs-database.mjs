@@ -6,6 +6,7 @@
  * No client-controlled host, DB URL, SQL or schema.
  * Only fixed LRS Rune and daily-record relations are readable; this performs SELECT, never migration.
  */
+import {sql} from 'kysely';
 import {dialect,lrsConnectionString} from './lrs-postgres.mjs';
 
 export function lrsPublicSelect(db,query){
@@ -50,12 +51,15 @@ export async function readLrsDailyRows(connectionString){
     throw Object.assign(new Error('LRS Hyperdrive unavailable'),{code:'DATABASE_NOT_CONFIGURED'});
   const db=dialect('pg',connectionString);
   try{
-    const rows=await db.selectFrom('silver.lrunes_daily')
-      .select(['record_id','record_date','draw_kind','rune_number','direction','recorded_phase'])
-      .orderBy('record_date','asc')
-      .orderBy('draw_kind','asc')
-      .limit(2000)
-      .execute();
+    const rows=await db.transaction().execute(async trx=>{
+      await sql`SET TRANSACTION READ ONLY`.execute(trx);
+      return trx.selectFrom('silver.lrunes_daily')
+        .select(['record_id','record_date','draw_kind','rune_number','direction','recorded_phase'])
+        .orderBy('record_date','asc')
+        .orderBy('draw_kind','asc')
+        .limit(2000)
+        .execute();
+    });
     return {rows,dataSource:'silver.lrunes_daily'};
   }finally{await db.destroy();}
 }
