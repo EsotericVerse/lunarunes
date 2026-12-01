@@ -14,7 +14,10 @@ button,a{touch-action:manipulation}
 
 /* Standalone LRS device-only daily pages reuse LOC's original Rune visual tokens. */
 .lrs-daily-links{display:flex;flex-wrap:wrap;gap:.55rem;max-width:1100px;margin:0 auto;padding:.65rem 1rem}
-.lrs-local-daily-page{min-width:0}
+.lrs-local-daily-page{display:grid;gap:1rem;min-width:0}
+.lrs-local-daily-page>*{min-width:0}
+.lrs-local-daily-record[data-record-source="database"]{border-color:var(--loc-gold-border-soft);background:var(--loc-panel)}
+.lrs-local-daily-source{margin:.2rem 0;color:var(--loc-gold);font-size:.78rem;line-height:1.5}
 .lrs-local-daily-records{display:grid;gap:.8rem}
 .lrs-local-daily-record{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);align-items:center;gap:1rem;padding:1rem;border:1px solid var(--loc-line);border-radius:var(--loc-ui-radius-md)}
 .lrs-local-daily-record .loc-rune-card-image{width:100%;max-width:200px}

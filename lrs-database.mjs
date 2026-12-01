@@ -2,10 +2,11 @@
  * Transitional Cloudflare PostgreSQL host implementation of the LRS data port.
  *
  * Connection selection is the Worker's LRS_HYPERDRIVE binding ONLY.
- * Table/column selection is the fixed, validated LRS Rune projection in
- * public-rune-read.mjs. No client-controlled host, DB URL, SQL or schema.
- * Only fixed LRS Rune relations are readable; this performs SELECT, never migration.
+ * Rune and daily table/column projections are fixed in the public read handlers.
+ * No client-controlled host, DB URL, SQL or schema.
+ * Only fixed LRS Rune and daily-record relations are readable; this performs SELECT, never migration.
  */
+import {sql} from 'kysely';
 import {dialect,lrsConnectionString} from './lrs-postgres.mjs';
 
 export function lrsPublicSelect(db,query){
@@ -41,6 +42,28 @@ export async function readLrsPublicRows(connectionString,query){
   }
 }
 
+/** Read the existing daily archive through a fixed, read-only projection.
+ * The deployed relation remains silver.lrunes_daily; this endpoint never
+ * renames it, accepts a client table name, or exposes a write operation.
+ */
+export async function readLrsDailyRows(connectionString){
+  if(typeof connectionString!=='string'||!/^postgres(?:ql)?:\/\//i.test(connectionString))
+    throw Object.assign(new Error('LRS Hyperdrive unavailable'),{code:'DATABASE_NOT_CONFIGURED'});
+  const db=dialect('pg',connectionString);
+  try{
+    const rows=await db.transaction().execute(async trx=>{
+      await sql`SET TRANSACTION READ ONLY`.execute(trx);
+      return trx.selectFrom('silver.lrunes_daily')
+        .select(['record_id','record_date','draw_kind','rune_number','direction','recorded_phase'])
+        .orderBy('record_date','asc')
+        .orderBy('draw_kind','asc')
+        .limit(2000)
+        .execute();
+    });
+    return {rows,dataSource:'silver.lrunes_daily'};
+  }finally{await db.destroy();}
+}
+
 /** Temporary host adapter; replace at the composition root after LAS handover.
  * Neither endpoint handlers nor the game/semantic engine own a SQL connection.
  */
@@ -52,6 +75,7 @@ export function createLrsCloudflareDataPort(env){
   }
   return Object.freeze({
     readRuneRows(query){return readLrsPublicRows(connection(),query);},
+    readDailyRows(){return readLrsDailyRows(connection());},
     async readMoonwriterChapter(expected){
       const db=dialect('pg',connection());
       try{

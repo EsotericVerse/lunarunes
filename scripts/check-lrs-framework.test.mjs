@@ -42,6 +42,7 @@ test('LRS owns every feature route without LOC Scope or Next.js aliases',()=>{
   assert.equal(resolveLrsFeatureRoute('/daily/trend/').path,'/card/daily/trend');
   assert.equal(resolveLrsFeatureRoute('/lrunes/').found,false);
   assert.equal(resolveLrsFeatureRoute('/api/lrs/public-read').found,false);
+  assert.equal(resolveLrsFeatureRoute('/api/lrs/daily-records').found,false);
   assert.equal(resolveLrsFeatureRoute('/card/daily?d=2d').found,false);
   assert.equal(resolveLrsFeatureRoute('/novel/moonwriter/INVALID-UID').found,false);
   assert.equal(resolveLrsFeatureRoute('/novel/moonwriter/104D20F5/').params.uid,'104D20F5');
@@ -124,6 +125,7 @@ test('special rune reading omits absent original guidance without inventing text
 import {lrsConnectionString} from '../lrs-postgres.mjs';
 import {createLrsCloudflareDataPort} from '../lrs-database.mjs';
 import {handlePublicRuneRead} from '../public-rune-read.mjs';
+import {handlePublicDailyRead} from '../public-daily-read.mjs';
 import {readPublicMoonwriter} from '../public-moonwriter-read.mjs';
 
 test('LRS database reads require Hyperdrive and never fall back to the old secret',async()=>{
@@ -196,4 +198,33 @@ test('LRS backup validates records and rejects conflicting identities before sto
   assert.throws(()=>normalizeLocalRuneBackup({...base,daily:[row,{...row,rune_number:2}]}));
   assert.throws(()=>normalizeLocalRuneBackup({...base,daily:[{...row,record_date:'2025-02-30'}]}));
   assert.throws(()=>normalizeLocalRuneBackup({...base,version:2}));
+});
+
+
+test('daily history endpoint is GET-only, fixed-projection and read-only',async()=>{
+  const endpoint='https://lrs.example/api/lrs/daily-records';
+  const rows=[
+    {record_id:'daily-1',record_date:'2026-11-29',draw_kind:'main',rune_number:50,direction:'正位',recorded_phase:''},
+    {record_id:'daily-2',record_date:'2026-11-29',draw_kind:'supplement',rune_number:51,direction:'半正位',recorded_phase:null},
+    {record_id:'daily-3',record_date:'2026-11-28',draw_kind:'history_1',rune_number:52,direction:'半逆位',recorded_phase:''},
+    {record_id:'daily-4',record_date:'2026-11-28',draw_kind:'history_2',rune_number:53,direction:'逆位',recorded_phase:''}
+  ];
+  let calls=0;
+  const port={async readDailyRows(){calls++;return {dataSource:'silver.lrunes_daily',rows};}};
+  const response=await handlePublicDailyRead(new Request(endpoint),port);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  const payload=await response.json();
+  assert.equal(payload.dataSource,'silver.lrunes_daily');
+  assert.deepEqual(payload.rows,rows.map(row=>({...row,recorded_phase:String(row.recorded_phase||'')})));
+  assert.equal(calls,1);
+  const post=await handlePublicDailyRead(new Request(endpoint,{method:'POST',body:'{}'}),port);
+  assert.equal(post.status,405);
+  assert.equal(calls,1,'non-GET requests must never reach the data port');
+  const invalid=await handlePublicDailyRead(new Request(endpoint),{
+    readDailyRows:async()=>({rows:[{...row,rune_number:0}]})
+  });
+  assert.equal(invalid.status,502);
+  const unavailable=await handlePublicDailyRead(new Request(endpoint),null);
+  assert.equal(unavailable.status,503);
 });

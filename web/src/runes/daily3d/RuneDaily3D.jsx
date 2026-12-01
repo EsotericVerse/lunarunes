@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import RuneArtStage from '../visual/RuneArtStage';
+import RuneCardInfo from '../RuneCardInfo';
 import useRuneDialogFocus from '../visual/useRuneDialogFocus';
 import {realMoonPhase} from '../../../../modules/lrs/card/daily/real-moon-phase.mjs';
 import {ScopeLink,runeFeatureHref} from '../../runtime/rune-navigation.jsx';
@@ -12,7 +13,6 @@ import '../../../../modules/lrs/rune/styles/skin-lab.css';
 import '../../../../modules/lrs/rune/art/rune-art-layout.css';
 
 const DIRECTIONS=['正位','半正位','半逆位','逆位'];
-const CARD_ROTATION=[0,90,-90,180];
 export default function RuneDaily3D({presentationSwitcher=null}){
 
   const [moon,setMoon]=useState(()=>realMoonPhase());
@@ -63,7 +63,7 @@ export default function RuneDaily3D({presentationSwitcher=null}){
       <span className="rune-art-toolbar-label">真實月相：{moon}　·　每日指示</span>
     </nav>
     <section className="rune-art-stage" aria-label="每日符文原創美術揭示">
-      <RuneArtStage mode="daily" items={draw?[draw]:[]}
+      <RuneArtStage mode="daily" items={draw?[draw]:[]} charging={busy}
         onSelect={()=>setDetails(true)} onBackgroundClick={!busy&&!draw?drawDaily:undefined}/>
       <div className="rune-art-stage-label" role="status">
         {busy?'正在讀取符文與原始指引……':draw?'抽牌完成；可進入每日抽牌解析，或點選卡片查看結果。':'輕觸月光，或使用下方按鈕抽取每日符文。'}
@@ -98,16 +98,9 @@ export default function RuneDaily3D({presentationSwitcher=null}){
             </div>
           </div>
           <div className="rune-art-result-body rune-art-daily-result-body">
-            <div className="rune-art-daily-summary">
-              <img className="rune-art-daily-card" src={runeImage(draw.card)}
-                alt={draw.card.rune_name+'原始符文卡面'} loading="eager"
-                style={{transform:`rotate(${CARD_ROTATION[draw.directionIndex]??0}deg)`}}/>
-              <div className="rune-art-daily-summary-copy">
-                <h3>{String(draw.card.rune_name||'').replace(/之符文$/,'')} · {draw.direction}</h3>
-                <p>卡片月相：{['','新月','上弦','滿月','下弦'][Number(draw.card.moon_phase)]||'無'}</p>
-                <p>真實月相：{draw.moon}</p>
-              </div>
-            </div>
+            <RuneCardInfo card={draw.card} imageSrc={runeImage(draw.card)}
+              direction={draw.direction} realMoonPhase={draw.moon}
+              layout="home" expandKeywords/>
             <div className="rune-art-daily-fields">
               <ScopeLink className="rune-skin-btn" href={runeFeatureHref('card/daily/reading')}>閱讀五項原始指引</ScopeLink>
             </div>

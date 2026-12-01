@@ -66,7 +66,7 @@ export function shouldMountRuneMist(mode,phase){
   return mode!=='list'&&phase==='drawing';
 }
 export function shouldPlayRunePrelude(mode,phase,subject){
-  return mode==='duel'&&phase==='waiting'&&Number.isInteger(Number(subject))&&Number(subject)>0;
+  return (mode==='duel'||mode==='daily')&&phase==='waiting'&&Number.isInteger(Number(subject))&&Number(subject)>0;
 }
 
 /**

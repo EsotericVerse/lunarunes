@@ -25,7 +25,7 @@ LRS 是獨立的符文、美術與遊戲創作專案。作者決定符文語意�
 
 - LAS Adapter 長期部署 Cloudflare，負責 SQL Dialect（PostgreSQL／MySQL／MSSQL）、資料連線、授權及服務端匯入／匯出；Container、Hyperdrive 等平台能力集中在 LAS。LOC／LRS 保有各自資料庫及業務規則，未來可移往 VPS。不建立任意 SQL Gateway，不在 LRS 新增其他 dialect 或服務端資料匯入／匯出實作。
 - LRS 持有抽牌、符韻、模擬人生與多人即時運算。文字密度推演資料表使用 `universe` 命名（建議 `lrs_universe`）；LOC 的 Galaxy 原始紀錄及既有小說來源不改名。Universe 與 Galaxy 的原始紀錄分開，推演不得回寫原始文章；實際表結構待業務規格確定後再建立。
-- 交接契約見 `contracts/las-adapter.md`。在 LAS 接收端、授權與實際連線驗證完成前，現有 Cloudflare PostgreSQL host 是過渡實作，不提前移除 Binding 或依賴。VPS 遷移不改變現行正式部署流程。瀏覽器 IndexedDB 的本機紀錄與既有本機備份保持可用，備份業務轉移範圍須在 LAS 契約確認後處理。
+- 交接契約見 `contracts/las-adapter.md`。在 LAS 接收端、授權與實際連線驗證完成前，現有 Cloudflare PostgreSQL host 是過渡實作，不提前移除 Binding 或依賴。VPS 遷移不改變現行正式部署流程。瀏覽器 IndexedDB 的本機紀錄與既有本機備份保持可用，備份業務轉移範圍須在 LAS 契約確認後處理。每日紀錄頁可透過固定 GET-only LRS Worker projection 唯讀載入現有 `silver.lrunes_daily`，資料查詢須使用 READ ONLY transaction；不可開放匿名寫入、任意表名或任意 SQL。IndexedDB 仍承接本機新增、編輯、刪除與備份；資料庫紀錄唯讀顯示，匯出備份只包含本機資料。
 
 ## 文字與交付
 - 繁體中文說明遵循 `.agents/skills/zh-tw-writing/SKILL.md`；不干涉原創故事及符文語言。

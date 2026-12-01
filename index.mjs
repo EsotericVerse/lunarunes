@@ -1,4 +1,5 @@
 import {handlePublicRuneRead} from './public-rune-read.mjs';
+import {handlePublicDailyRead} from './public-daily-read.mjs';
 import {readPublicMoonwriter} from './public-moonwriter-read.mjs';
 import {createLrsCloudflareDataPort} from './lrs-database.mjs';
 export {LrsGameRoom} from './lrs-game-room.mjs';
@@ -7,7 +8,7 @@ export {LrsGameRoom} from './lrs-game-room.mjs';
 const IOS_ORIGIN='capacitor://localhost';
 const cors=()=>({
   'access-control-allow-origin':IOS_ORIGIN,
-  'access-control-allow-methods':'POST, OPTIONS',
+  'access-control-allow-methods':'GET, POST, OPTIONS',
   'access-control-allow-headers':'content-type',
   'access-control-max-age':'600',
   'vary':'Origin'
@@ -23,6 +24,16 @@ export default {
       return env.LRS_GAME_ROOMS.getByName(match[1]).fetch(request);
     }
     if(pathname.startsWith('/api/lrs/moonwriter/'))return readPublicMoonwriter(request,createLrsCloudflareDataPort(env));
+    if(pathname==='/api/lrs/daily-records'){
+      const native=request.headers.get('origin')===IOS_ORIGIN;
+      if(request.method==='OPTIONS')
+        return native?new Response(null,{status:204,headers:cors()}):new Response(null,{status:403});
+      const result=await handlePublicDailyRead(request,createLrsCloudflareDataPort(env));
+      if(!native)return result;
+      const headers=new Headers(result.headers);
+      for(const [key,value] of Object.entries(cors()))headers.set(key,value);
+      return new Response(result.body,{status:result.status,headers});
+    }
     if(pathname==='/api/lrs/public-read'){
       const native=request.headers.get('origin')===IOS_ORIGIN;
       if(request.method==='OPTIONS')
