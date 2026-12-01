@@ -16,6 +16,7 @@ import {runeDailyRecordsUrl} from './rune-public-url.mjs';
 // backups remain device-only IndexedDB operations.
 const MIN_MONTH=2026*12+7;
 const DRAW_KINDS=Object.freeze([['main','主抽'],['supplement','補抽']]);
+const DRAW_KIND_ORDER=Object.freeze({main:0,supplement:1,history_1:2,history_2:3});
 const ROTATION=Object.freeze({'正位':'rune-rotate-0','半正位':'rune-rotate-90',
   '半逆位':'rune-rotate-n90','逆位':'rune-rotate-180'});
 const todayInTaipei=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
@@ -55,7 +56,7 @@ function mergeDailyRows(remoteRows,localRows){
     if(!seen.has(key)){seen.add(key);merged.push(normalized);}
   }
   return merged.sort((a,b)=>String(a.record_date).localeCompare(String(b.record_date))||
-    String(a.draw_kind).localeCompare(String(b.draw_kind))||
+    (DRAW_KIND_ORDER[a.draw_kind]??99)-(DRAW_KIND_ORDER[b.draw_kind]??99)||
     String(a.source).localeCompare(String(b.source)));
 }
 function useDeviceDaily(){
@@ -327,8 +328,8 @@ function LocalDailyTrend({rows}){
         <option value="rune">符文出現次數</option><option value="direction">方向位</option>
       </select></label>
     </div>
-    <p className="scope-status">{summary.dayCount} 日 · {summary.recordCount} 筆（資料庫 {rows.filter(row=>row.source==='database').length} · 本機 {rows.filter(row=>row.source!=='database').length}）</p>
-    {!summary.recordCount?<p className="scope-status">目前沒有可統計的本機資料。</p>:<>
+    <p className="scope-status">{summary.dayCount} 日 · {summary.recordCount} 筆（資料庫 {periodRows.filter(row=>row.source==='database').length} · 本機 {periodRows.filter(row=>row.source!=='database').length}）</p>
+    {!summary.recordCount?<p className="scope-status">目前選取範圍沒有可統計的每日紀錄。</p>:<>
       <div className="lrs-local-trend" role="img" aria-label="每週或每月實際抽牌紀錄次數">
         {trend.map(point=><div className="lrs-local-trend-row" key={point.period}>
           <span>{point.period}</span>
